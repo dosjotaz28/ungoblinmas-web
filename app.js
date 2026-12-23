@@ -64,7 +64,7 @@
   $$('h1 span, h2, h3, p, summary, .tile span, .tile b, .legend, legend, .btn, .net__d').forEach(el => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) {
-      let t = n.nodeValue.replace(CON, (m, w) => w + '\u00a0');
+      let t = n.nodeValue.replace(CON, (m, w) => w + '\u00a0').replace(/(\d) %/g, '$1\u00a0%');
       n.nodeValue = t;
     }
   });

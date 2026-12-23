@@ -570,3 +570,5 @@ p,.tile span{text-wrap:pretty}
 @keyframes gHop{0%,70%,100%{transform:none}74%{transform:scale(1.06,.9)}82%{transform:translateY(-10px) scale(.96,1.08)}90%{transform:none}}
 @keyframes gLid{0%,76%,100%{transform:none}84%{transform:translateY(-12px) rotate(-8deg)}93%{transform:translateY(-12px) rotate(-8deg)}98%{transform:none}}
 @media (prefers-reduced-motion:reduce){.gic .gk,.gic .gp{opacity:1!important}}
+
+@media (max-width:860px){.ig-fab{right:10px;bottom:12px;width:40px;height:40px}.ig-fab svg{width:20px;height:20px}}
