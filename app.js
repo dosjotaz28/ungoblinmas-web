@@ -21,7 +21,7 @@
         <a class="btn" href="#contacto" data-wa="Hola, quiero una mini pintada como el Secret Troll.">Quiero una así</a>
       </div>
       <div class="vwrap">
-        <figure class="viewer" data-fx=".36" data-fy=".5" data-z="2.2" data-dir="img/troll-360" data-n="6" aria-label="Secret Troll en 360 grados">
+        <figure class="viewer" data-fx=".38" data-fy=".42" data-z="2" data-dir="img/troll-360" data-n="6" aria-label="Secret Troll en 360 grados">
           <img src="img/troll-360/01.jpg" alt="Secret Troll, troll de piel azul con un garrote, visto de frente" width="1200" height="2132" loading="lazy">
         </figure>
         <div class="vctl"></div>
