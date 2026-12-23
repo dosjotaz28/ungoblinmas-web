@@ -507,12 +507,6 @@ p,.tile span{text-wrap:pretty}
 .gic{width:min(100%,230px);height:auto;margin:6px auto 4px;overflow:visible}
 .gic .pr{fill:none;stroke:var(--p);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .gic .pf{fill:var(--p);stroke:none}
-/* Instagram flotante: un ícono pequeño que aparece al salir de la portada */
-.ig-fab{position:fixed;right:18px;bottom:18px;z-index:40;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--t);color:var(--m);border:2px solid color-mix(in srgb,var(--m) 55%,transparent);box-shadow:0 10px 24px -10px rgba(0,0,0,.8);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,color .2s}
-.ig-fab.on{opacity:1;transform:none;pointer-events:auto}
-.ig-fab:hover,.ig-fab:focus-visible{background:var(--m);color:var(--t)}
-.ig-fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){.ig-fab{transform:none}}
 
 /* ═════ Goblins animados de "Así se pide" (23 dic) ═════
    Piezas del logo animado, sin redibujar: entra con anticipación y estiramiento, las orejas llegan con retraso,
@@ -571,4 +565,3 @@ p,.tile span{text-wrap:pretty}
 @keyframes gLid{0%,76%,100%{transform:none}84%{transform:translateY(-12px) rotate(-8deg)}93%{transform:translateY(-12px) rotate(-8deg)}98%{transform:none}}
 @media (prefers-reduced-motion:reduce){.gic .gk,.gic .gp{opacity:1!important}}
 
-@media (max-width:860px){.ig-fab{right:10px;bottom:12px;width:40px;height:40px}.ig-fab svg{width:20px;height:20px}}

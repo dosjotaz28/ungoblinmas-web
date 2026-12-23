@@ -280,7 +280,6 @@
   });
 
   /* ---------- Scroll: galería y nav que se esconde al bajar ---------- */
-  const fab = $('#igFab');
   let ticking = false, lastY = scrollY;
   const nav = $('#nav');
   /* Menú principal: marca la sección visible y, en celular, abre y cierra con el botón */
@@ -312,7 +311,6 @@
     if (inGal) nav.classList.add('hide');
     else if (Math.abs(y - lastY) > 6) nav.classList.toggle('hide', y > lastY && y > vh * .6);
     lastY = y;
-    fab.classList.toggle('on', y > vh * .7);
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { sizeGal(); onScroll(); });
