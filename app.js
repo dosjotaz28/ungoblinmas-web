@@ -21,7 +21,7 @@
         <a class="btn" href="#contacto" data-wa="Hola, quiero una mini pintada como el Secret Troll.">Quiero una así</a>
       </div>
       <div class="vwrap">
-        <figure class="viewer" data-dir="img/troll-360" data-n="6" aria-label="Secret Troll en 360 grados">
+        <figure class="viewer" data-fx=".36" data-fy=".5" data-z="2.2" data-dir="img/troll-360" data-n="6" aria-label="Secret Troll en 360 grados">
           <img src="img/troll-360/01.jpg" alt="Secret Troll, troll de piel azul con un garrote, visto de frente" width="1200" height="2132" loading="lazy">
         </figure>
         <div class="vctl"></div>
@@ -36,14 +36,16 @@
     const b = document.createElement('p');
     b.className = 'mini__big';
     b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = `<span>${m.dataset.big || $('h3', m).textContent}</span>`;
+    const h3 = $('h3', m);
+    h3.style.setProperty('--ch', Math.max(5, ...h3.textContent.split(/\s+/).map(w => w.length)));
+    b.innerHTML = `<span>${m.dataset.big || h3.textContent}</span>`;
     m.prepend(b);
   });
   const fitBig = () => $$('.mini__big').forEach(b => {
     if (!b.offsetParent) return;
     const sp = b.firstChild;
     b.style.fontSize = '100px';
-    b.style.fontSize = Math.min(240, b.parentElement.clientHeight * .26, 100 * b.clientWidth / sp.offsetWidth).toFixed(1) + 'px';
+    b.style.fontSize = Math.min(320, b.parentElement.clientHeight * .3, 100 * b.clientWidth / sp.offsetWidth).toFixed(1) + 'px';
   });
 
   // nombres de fondo del hero y de cada sección: ocupan el ancho disponible
@@ -106,11 +108,15 @@
       this.frames = Array.from({ length: +fig.dataset.n }, (_, i) => `${fig.dataset.dir}/${pad(i + 1)}.jpg`);
       if (fig.dataset.rev !== undefined) this.frames = [this.frames[0], ...this.frames.slice(1).reverse()]; // fotos tomadas girando al otro lado
       this.poster = $('img', fig);
+      // la escena: todas las vistas viven en un contenedor que puede acercarse y alejarse
+      this.stage = document.createElement('div');
+      this.stage.className = 'vstage';
+      fig.appendChild(this.stage);
+      this.stage.appendChild(this.poster);
+      this.card = fig.closest('.mini');
       const card = fig.closest('.mini');
       if (card) {
         card.style.setProperty('--ar', (this.poster.getAttribute('width') / this.poster.getAttribute('height')).toFixed(4));
-        const big = $('.mini__big', card);
-        if (big) fig.prepend(big); // el nombre gigante queda detrás de la foto
         // la tarjeta toma el color liso del borde de la foto, para que la foto se funda sin manchas
         const edge = () => {
           try {
@@ -141,6 +147,20 @@
       this.paint();
       this.bind();
     }
+    // primer plano de la cara: la mini arranca cerca y la cámara se aleja sola al llegar la tarjeta
+    zoomVars() {
+      const c = this.card, f = this.fig, st = this.stage;
+      if (!c || reduce) return;
+      const W = st.offsetWidth, H = st.offsetHeight, vw = f.clientWidth, vh = f.clientHeight;
+      if (!W || !vh) return;
+      const Z = +f.dataset.z || 2.4, fx = +f.dataset.fx || .5, fy = +f.dataset.fy || .4;
+      let tx = vw / 2 - st.offsetLeft - Z * fx * W, ty = vh / 2 - st.offsetTop - Z * fy * H;
+      if (Z * W >= vw) tx = clamp(tx, vw - st.offsetLeft - Z * W, -st.offsetLeft);
+      if (Z * H >= vh) ty = clamp(ty, vh - st.offsetTop - Z * H, -st.offsetTop);
+      c.style.setProperty('--zt', `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${Z})`);
+      c.classList.add('zm');
+    }
+    arrive() { if (this.card) this.card.classList.add('arrived'); } // quien toca la mini no espera al acercamiento
     load() {
       if (this.imgs) return;
       this.imgs = this.frames.map((src, i) => {
@@ -148,7 +168,7 @@
         const im = new Image();
         im.decoding = 'async'; im.src = src; im.alt = '';
         im.setAttribute('aria-hidden', 'true');
-        this.fig.appendChild(im);
+        this.stage.appendChild(im);
         return im;
       });
     }
@@ -171,7 +191,7 @@
       let t1 = 0, t2 = 0;
       const stop = () => { clearTimeout(t1); clearInterval(t2); };
       const go = () => {
-        this.load(); this.set(this.i + d);
+        this.arrive(); this.load(); this.set(this.i + d);
         btn.classList.remove('kick'); void btn.offsetWidth; btn.classList.add('kick');
       };
       btn.addEventListener('pointerdown', e => {
@@ -186,7 +206,7 @@
       let x0 = 0, i0 = 0, down = false;
       fig.tabIndex = 0;
       fig.addEventListener('pointerdown', e => {
-        this.load();
+        this.arrive(); this.load();
         down = true; x0 = e.clientX; i0 = this.i;
         fig.setPointerCapture(e.pointerId);
         fig.classList.add('is-drag');
@@ -202,7 +222,7 @@
       fig.addEventListener('keydown', e => {
         const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!d) return;
-        this.load(); this.set(this.i + d); e.preventDefault();
+        this.arrive(); this.load(); this.set(this.i + d); e.preventDefault();
       });
     }
   }
@@ -218,23 +238,37 @@
   }, { rootMargin: '50% 0px' });
   minis.forEach(m => io.observe(m));
 
+  /* Al llegar la tarjeta (la mini a la vista), la cámara se aleja y salen los controles */
+  const zoomAll = () => viewers.forEach(v => v.zoomVars());
+  const arrivalIO = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const card = en.target.closest('.mini');
+      card.classList.add('arrived');
+      arrivalIO.unobserve(en.target);
+    });
+  }, { threshold: .7 });
+  if (!reduce) $$('.vwrap').forEach(w => arrivalIO.observe(w));
+
   /* ---------- Galería en computador: al bajar, las tarjetas corren de lado a lado ---------- */
   const gal = $('#galeria'), pin = $('.gal__pin'), track = $('.gal__track'), barFill = $('.gal__bar i');
   const wide = matchMedia('(min-width:1024px)');
   const idx = $('.gal__idx');
   idx.innerHTML = minis.map(m => `<button type="button" data-go="${m.id}">${$('h3', m).textContent.replace(/\s+/g, ' ').trim()}</button>`).join('');
   const idxBtns = $$('button', idx);
-  let maxX = 0, curX = 0;
+  let maxX = 0, curX = 0, len = 1; // len: cuánto se baja para recorrer la galería (nunca más de ~1 pantalla por mini)
   const startX = m => clamp(m.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft), 0, maxX);
   function sizeGal() {
-    if (!wide.matches) { gal.style.height = ''; track.style.transform = ''; maxX = 0; fitBig(); return; }
+    if (!wide.matches) { gal.style.height = ''; track.style.transform = ''; maxX = 0; fitBig(); zoomAll(); return; }
     track.style.transform = '';
     maxX = Math.max(0, track.scrollWidth - innerWidth);
-    gal.style.height = (pin.offsetHeight + maxX) + 'px';
+    len = Math.max(1, Math.min(maxX, innerHeight * minis.length * 1.05));
+    gal.style.height = (pin.offsetHeight + len) + 'px';
     fitBig();
+    zoomAll();
   }
   function goTo(m, smooth) {
-    const top = wide.matches ? gal.offsetTop + startX(m) : m.getBoundingClientRect().top + scrollY - 12;
+    const top = wide.matches ? gal.offsetTop + startX(m) * len / Math.max(1, maxX) : m.getBoundingClientRect().top + scrollY - 12;
     scrollTo({ top, behavior: smooth && !reduce ? 'smooth' : 'auto' });
   }
   idxBtns.forEach((b, k) => b.addEventListener('click', () => goTo(minis[k], true)));
@@ -245,6 +279,7 @@
   });
 
   /* ---------- Scroll: galería y nav que se esconde al bajar ---------- */
+  const fab = $('#igFab');
   let ticking = false, lastY = scrollY;
   const nav = $('#nav');
   /* Menú principal: marca la sección visible y, en celular, abre y cierra con el botón */
@@ -263,7 +298,7 @@
     let inGal = false;
     if (maxX) {
       const r = gal.getBoundingClientRect();
-      const p = clamp(-r.top / maxX, 0, 1);
+      const p = clamp(-r.top / len, 0, 1);
       curX = p * maxX;
       track.style.transform = `translate3d(${(-curX).toFixed(1)}px,0,0)`;
       barFill.style.transform = `scaleX(${p.toFixed(4)})`;
@@ -276,6 +311,7 @@
     if (inGal) nav.classList.add('hide');
     else if (Math.abs(y - lastY) > 6) nav.classList.toggle('hide', y > lastY && y > vh * .6);
     lastY = y;
+    fab.classList.toggle('on', y > vh * .7);
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { sizeGal(); onScroll(); });

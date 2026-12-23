@@ -84,14 +84,16 @@ p,.tile span{text-wrap:pretty}
 @media (min-width:1024px){.hero .display{white-space:nowrap}}
 
 /* visor 360 */
-.viewer{position:relative;width:min(var(--vh),100%);aspect-ratio:1/1;background:var(--t);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:0}
+.viewer{position:relative;display:flex;justify-content:center;width:100%;aspect-ratio:1/1;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:0}
 .viewer.is-drag{cursor:grabbing}
-.viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0}
-.viewer img.on{opacity:1}
-.viewer img{transition:opacity .12s linear}
+/* la escena de la mini: en reposo se ve completa; si la tarjeta tiene --zt, arranca en un primer plano y se aleja sola */
+.vstage{position:relative;flex:none;height:100%;aspect-ratio:var(--ar,.8);transform-origin:0 0;transform:var(--zt,none);transition:transform 1.6s cubic-bezier(.55,0,.12,1) .15s;will-change:transform}
+.mini.arrived .vstage{transform:none}
+.vstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .12s linear}
+.vstage img.on{opacity:1}
 .viewer:focus-visible{outline-offset:6px}
 .vwrap{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
-.vctl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:12px;padding:6px;border-radius:999px;background:var(--bg);width:min(var(--vh),100%)}
+.vctl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:12px;padding:6px;border-radius:999px;background:var(--bg);width:100%}
 .vbtn{display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid currentColor;border-radius:50%;background:var(--bg);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
 .vbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .vbtn:hover{background:var(--fg);color:var(--bg)}
@@ -128,29 +130,45 @@ p,.tile span{text-wrap:pretty}
 .f-t .mini__sub,.gallery .mini__sub{color:var(--m)}
 .gallery .btn{background:var(--m);color:var(--t)}
 .gallery .btn:hover{box-shadow:0 6px 0 0 color-mix(in srgb,var(--m) 40%,transparent)}
-.mini h3{font-size:min(4.6rem,9.4cqi);line-height:1}
-.mini h3.long{font-size:min(3.4rem,7.6cqi)}
+/* el nombre ocupa el ancho de su columna según su palabra más larga (--ch lo pone app.js) */
+.mini h3{font-size:min(3.6rem,calc(100cqi / (var(--ch,8) * .8)));line-height:1}
+.mini h3.long{font-size:min(2.6rem,calc(100cqi / (var(--ch,8) * .8)))}
 .mini__d{max-width:32ch;font-size:1.125rem}
-/* foto: el fondo es la misma foto desenfocada y oscura; los bordes de la foto se funden con él */
-.mini .viewer{width:100%;aspect-ratio:4/5;max-height:72svh;border-radius:0;background:transparent}
-.mini .viewer img{left:50%;right:auto;width:auto;height:100%;aspect-ratio:var(--ar,.8);transform:translateX(-50%);
+.mini .btn{padding:18px 34px;font-size:1.0625rem}
+/* foto: la tarjeta toma el color del borde de la foto, y los bordes de la foto se funden con él */
+.mini .viewer{width:100%;aspect-ratio:4/5;max-height:72svh;background:transparent}
+.mini .vstage{
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 12%,#000 84%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 12%,#000 84%,transparent);mask-composite:intersect}
-.mini .vctl{position:relative;z-index:2;width:calc(100% - 40px);max-width:480px;margin-top:-32px;background:color-mix(in srgb,var(--t) 78%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* con el acercamiento: los controles esperan a que la cámara termine de alejarse */
+.mini .vctl{transition:opacity .5s ease .9s}
+.mini.zm:not(.arrived) .vctl{opacity:0;transition-delay:0s}
+.mini.zm:not(.arrived) .vbtn{pointer-events:none}
 
 @media (min-width:1024px){
   /* el bloque se queda quieto y las tarjetas corren hacia la izquierda mientras bajas */
   .gal__pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column}
   .gal__track{flex:1;min-height:0;display:flex;gap:24px;padding:24px var(--pad) 0;will-change:transform}
-  .mini{--cp:clamp(28px,3.2vw,56px);--ctl:96px;--pw:calc((100svh - 120px - var(--ctl)) * var(--ar,.8));--pr:5%;flex:none;width:min(1400px,calc(100vw - 2 * var(--pad) - 48px));height:100%;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);justify-items:stretch;align-items:center;gap:0;padding:var(--cp)}
-  .mini .vwrap{position:absolute;inset:0;width:auto;margin:0;z-index:0}
-  .mini .viewer{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:inherit}
-  .mini .viewer img{left:auto;right:var(--pr);top:0;height:calc(100% - var(--ctl));width:var(--pw);transform:none}
-  .mini .vctl{position:absolute;bottom:24px;right:calc(var(--pr) + (var(--pw) - min(420px,var(--pw))) / 2);width:min(420px,var(--pw));max-width:none;margin:0;z-index:2}
+  /* cada tarjeta ocupa la pantalla; el texto y la mini forman un solo grupo centrado, pegados entre sí */
+  .mini{--cp:clamp(24px,2.6vw,48px);--ctl:60px;--tw:clamp(300px,30vw,460px);--gap:clamp(28px,4vw,80px);
+    --sh:calc(100svh - 120px - 2 * var(--cp) - var(--ctl) - 8px);
+    --pw:min(calc(var(--sh) * var(--ar,.8)),calc(100vw - 2 * var(--pad) - 48px - 2 * var(--cp) - var(--tw) - var(--gap)));
+    --gw:calc(var(--tw) + var(--gap) + var(--pw));
+    flex:none;width:calc(100vw - 2 * var(--pad) - 48px);height:100%;grid-template-columns:var(--tw) var(--pw);justify-content:center;justify-items:stretch;align-items:center;gap:0 var(--gap);padding:var(--cp)}
+  .mini .vwrap{order:0;width:var(--pw);margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .mini .viewer{width:var(--pw);aspect-ratio:var(--ar,.8);max-height:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 90%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 90%,transparent);mask-composite:intersect}
+  .mini .vstage{-webkit-mask-image:none;mask-image:none}
+  .mini .vctl{width:min(380px,100%);max-width:none;margin:0;background:color-mix(in srgb,var(--t) 78%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .mini__txt{align-items:flex-start;text-align:left;gap:22px;align-self:center}
-  .mini__d{font-size:1.25rem}
-  /* el nombre en grande, entre el fondo y la foto */
-  .mini__big{display:block;position:absolute;left:var(--cp);right:var(--cp);bottom:calc(var(--ctl) + 8px);margin:0;font-family:"Unbounded",sans-serif;font-weight:700;letter-spacing:-.04em;line-height:.9;white-space:nowrap;color:var(--m);opacity:.12;pointer-events:none}
+  .mini h3{font-size:min(7rem,calc(100cqi / (var(--ch,8) * .8)))}
+  .mini h3.long{font-size:min(4rem,calc(100cqi / (var(--ch,8) * .8)))}
+  .mini__sub{font-size:clamp(1.3rem,1.9vw,2rem)}
+  .mini__d{font-size:clamp(1.2rem,1.4vw,1.5rem)}
+  .mini .btn{padding:20px 40px;font-size:1.2rem}
+  /* el nombre en grande, detrás del grupo; cabe siempre dentro de él */
+  .mini__big{display:block;position:absolute;left:50%;transform:translateX(-50%);width:var(--gw);bottom:calc(var(--cp) + var(--ctl) + 8px);margin:0;font-family:"Unbounded",sans-serif;font-weight:700;letter-spacing:-.04em;line-height:.9;white-space:nowrap;text-align:center;color:var(--m);opacity:.12;pointer-events:none}
   .mini__big span{display:inline-block}
   .gal__foot{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;height:96px;padding:0 var(--pad)}
   .gal__idx{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
@@ -417,17 +435,6 @@ p,.tile span{text-wrap:pretty}
 /* servicios: rótulos de columna con más peso; la frase de entrada en una línea en computador */
 .svc__g{font-size:clamp(1.3rem,2.2vw,2rem);letter-spacing:-.03em;color:var(--m);margin-bottom:10px}
 @media (min-width:1024px){.services .lead{max-width:none;white-space:nowrap}}
-/* celular: el control 360 es una píldora pequeña que no tapa la mini */
-@media (max-width:1023px){
-  .mini .vctl{width:auto;max-width:none;grid-template-columns:34px auto 34px;gap:14px;padding:4px;margin-top:-24px;background:color-mix(in srgb,var(--t) 60%,transparent)}
-  .mini .vbtn{width:34px;height:34px;border-width:1.5px}
-  .mini .vbtn svg{width:18px;height:18px;stroke-width:2.4}
-  .mini .vlab{font-size:.8125rem;gap:6px}
-  .mini .vorb{width:24px;height:12px}
-  .mini .vdots{gap:4px}
-  .mini .vdots i{width:5px;height:5px}
-  .mini .vmid{gap:4px}
-}
 /* celular: flechas a los lados de la mini y una etiqueta 360° pequeña que se va al primer giro */
 @media (max-width:1023px){
   .mini .vctl{position:absolute;inset:0;display:block;width:auto;margin:0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;z-index:2}
@@ -435,8 +442,11 @@ p,.tile span{text-wrap:pretty}
   .mini .vbtn[data-d="-1"]{left:12px}
   .mini .vbtn[data-d="1"]{right:12px}
   .mini .vbtn svg{width:20px;height:20px}
-  .mini .vmid{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--t) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .mini .vlab{transition:opacity .3s,max-height .3s;max-height:24px;overflow:hidden}
+  .mini .vmid{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 12px;gap:4px;border-radius:999px;background:color-mix(in srgb,var(--t) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .mini .vlab{font-size:.8125rem;gap:6px;transition:opacity .3s,max-height .3s;max-height:24px;overflow:hidden}
+  .mini .vorb{width:24px;height:12px}
+  .mini .vdots{gap:4px}
+  .mini .vdots i{width:5px;height:5px}
   .mini .vwrap.used .vlab{opacity:0;max-height:0}
 }
 
@@ -488,3 +498,20 @@ p,.tile span{text-wrap:pretty}
 .steps h3{font-size:1.1rem}
 .net__n{font-size:clamp(1.1rem,1.3vw,1.3rem)}
 @media (max-width:600px){.sv__t{font-size:1.1rem}.net__n{font-size:1.05rem}}
+
+/* ═════ Cambios del 23 dic (comentarios de colegas) ═════ */
+/* Así se pide: cada paso con su goblin */
+.steps li{padding-top:22px}
+.steps .num{position:absolute;top:14px;left:14px;width:34px;height:34px;margin:0;font-size:1rem}
+.gic{width:min(100%,170px);height:auto;margin:6px auto 4px;overflow:visible}
+.gic .gh{fill:var(--m)}.gic .gd{fill:var(--t)}
+.gic .pr{fill:none;stroke:var(--p);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.gic .pf{fill:var(--p);stroke:none}
+.steps li:hover .gic{animation:gbob .6s var(--ease)}
+@keyframes gbob{40%{transform:translateY(-8px) rotate(-3deg)}}
+/* Instagram flotante: un ícono pequeño que aparece al salir de la portada */
+.ig-fab{position:fixed;right:18px;bottom:18px;z-index:40;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--t);color:var(--m);border:2px solid color-mix(in srgb,var(--m) 55%,transparent);box-shadow:0 10px 24px -10px rgba(0,0,0,.8);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,color .2s}
+.ig-fab.on{opacity:1;transform:none;pointer-events:auto}
+.ig-fab:hover,.ig-fab:focus-visible{background:var(--m);color:var(--t)}
+.ig-fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.ig-fab{transform:none}}
