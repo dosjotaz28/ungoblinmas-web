@@ -505,14 +505,68 @@ p,.tile span{text-wrap:pretty}
 .steps li{padding-top:22px}
 .steps .num{position:absolute;top:14px;left:14px;width:34px;height:34px;margin:0;font-size:1rem}
 .gic{width:min(100%,230px);height:auto;margin:6px auto 4px;overflow:visible}
-.gic .gh{fill:var(--m)}.gic .gd{fill:var(--t)}
 .gic .pr{fill:none;stroke:var(--p);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .gic .pf{fill:var(--p);stroke:none}
-.steps li:hover .gic{animation:gbob .6s var(--ease)}
-@keyframes gbob{40%{transform:translateY(-8px) rotate(-3deg)}}
 /* Instagram flotante: un ícono pequeño que aparece al salir de la portada */
 .ig-fab{position:fixed;right:18px;bottom:18px;z-index:40;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--t);color:var(--m);border:2px solid color-mix(in srgb,var(--m) 55%,transparent);box-shadow:0 10px 24px -10px rgba(0,0,0,.8);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,color .2s}
 .ig-fab.on{opacity:1;transform:none;pointer-events:auto}
 .ig-fab:hover,.ig-fab:focus-visible{background:var(--m);color:var(--t)}
 .ig-fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.ig-fab{transform:none}}
+
+/* ═════ Goblins animados de "Así se pide" (23 dic) ═════
+   Piezas del logo animado, sin redibujar: entra con anticipación y estiramiento, las orejas llegan con retraso,
+   el ojo mira primero al accesorio, el accesorio hace lo suyo, y en reposo respira, parpadea y mueve una oreja.
+   Las cuatro tarjetas entran en orden. Nada titila más de 3 veces por segundo. */
+.steps li{--d:0s}
+.steps li:nth-child(2){--d:.4s}.steps li:nth-child(3){--d:.8s}.steps li:nth-child(4){--d:1.2s}
+.gic .gk,.gic .gk *,.gic .gp,.gic .gp *{transform-box:fill-box}
+.gic .gk{opacity:0;transform-origin:50% 100%}
+.gic .gp{opacity:0;transform-origin:0% 100%}
+.gic .pr{fill:none;stroke:var(--p);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.gic .pf{fill:var(--p);stroke:none}
+.gic .g-mov{transform-origin:50% 100%}
+.gic .g-rot{transform-origin:50% 100%}
+.gic .g-oI,.gic .g-oIdet{transform-origin:100% 85%}
+.gic .g-oD,.gic .g-oDdet{transform-origin:0% 85%}
+.gic .g-mas{transform-origin:50% 50%}
+.gic .g-ojo,.gic .g-ceja{transform-origin:50% 50%}
+.steps.in .gic .gk{animation:gEnter .95s var(--d) both}
+.steps.in .gic .g-mov{animation:gBreath 3.4s calc(var(--d) + 1.4s) ease-in-out infinite}
+.steps.in .gic .g-rot{animation:gLook .7s calc(var(--d) + .75s) var(--ease) both}
+.steps.in .gic .g-oI,.steps.in .gic .g-oIdet{animation:gEarL .9s calc(var(--d) + .2s) both,gTicL 8s calc(var(--d) + 3s) infinite}
+.steps.in .gic .g-oD,.steps.in .gic .g-oDdet{animation:gEarR .9s calc(var(--d) + .2s) both,gTicR 8s calc(var(--d) + 7s) infinite}
+.steps.in .gic .g-ojo,.steps.in .gic .g-ceja{animation:gEye .5s calc(var(--d) + .6s) var(--ease) both}
+.steps.in .gic .g-mas{animation:gSpin .8s calc(var(--d) + .6s) var(--ease) both}
+.steps.in .gic .gp{animation:gProp .6s calc(var(--d) + .95s) cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gEnter{0%{opacity:0;transform:translateY(34px) scale(1.1,.78)}35%{opacity:1;transform:translateY(-14px) scale(.93,1.12)}62%{transform:translateY(0) scale(1.07,.92)}82%{transform:scale(.98,1.02)}100%{opacity:1;transform:none}}
+@keyframes gBreath{50%{transform:scale(.99,1.014)}}
+@keyframes gLook{from{transform:none}to{transform:rotate(5deg)}}
+@keyframes gEarL{0%{transform:none}40%{transform:rotate(-16deg)}70%{transform:rotate(7deg)}100%{transform:none}}
+@keyframes gEarR{0%{transform:none}40%{transform:rotate(16deg)}70%{transform:rotate(-7deg)}100%{transform:none}}
+@keyframes gTicL{0%,90%,100%{transform:none}94%{transform:rotate(-12deg)}97%{transform:rotate(4deg)}}
+@keyframes gTicR{0%,90%,100%{transform:none}94%{transform:rotate(12deg)}97%{transform:rotate(-4deg)}}
+@keyframes gEye{to{transform:translate(2.6px,-.6px)}}
+@keyframes gSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes gProp{0%{opacity:0;transform:scale(.2) rotate(-12deg)}100%{opacity:1;transform:none}}
+/* parpadeo del ojo (aparte, para no pisar la mirada) */
+.steps.in .gic .g-ojo circle{transform-origin:50% 50%;animation:gBlink 4.6s calc(var(--d) + 2s) infinite}
+@keyframes gBlink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+/* accesorios */
+.gic .gp1 .pf{animation:gDot 2.4s calc(var(--d) + 1.6s) infinite both}
+.gic .gp1 .d2{animation-delay:calc(var(--d) + 1.9s)}.gic .gp1 .d3{animation-delay:calc(var(--d) + 2.2s)}
+@keyframes gDot{0%,60%,100%{opacity:1}30%{opacity:.25}}
+.gic .gp2 .pr:not(.ln1):not(.ln2){stroke-dasharray:none}
+.gic .ln1,.gic .ln2{stroke-dasharray:1;stroke-dashoffset:0}
+.steps.in .gic .ln1{animation:gDraw .5s calc(var(--d) + 1.5s) ease-out both}
+.steps.in .gic .ln2{animation:gDraw .4s calc(var(--d) + 1.95s) ease-out both}
+.gic .ck0,.gic .ck1{stroke-dasharray:1;stroke-dashoffset:0}
+.steps.in .gic .ck0{animation:gDraw .6s calc(var(--d) + 1.4s) ease-out both}
+.steps.in .gic .ck1{animation:gDraw .4s calc(var(--d) + 1.95s) ease-out both}
+@keyframes gDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.gic .gp4 .lid{transform-origin:50% 100%}
+.steps.in .gic .gp4{animation:gProp .6s calc(var(--d) + .95s) cubic-bezier(.3,1.6,.5,1) both,gHop 6s calc(var(--d) + 3s) infinite}
+.steps.in .gic .gp4 .lid{animation:gLid 6s calc(var(--d) + 3s) infinite}
+@keyframes gHop{0%,70%,100%{transform:none}74%{transform:scale(1.06,.9)}82%{transform:translateY(-10px) scale(.96,1.08)}90%{transform:none}}
+@keyframes gLid{0%,76%,100%{transform:none}84%{transform:translateY(-12px) rotate(-8deg)}93%{transform:translateY(-12px) rotate(-8deg)}98%{transform:none}}
+@media (prefers-reduced-motion:reduce){.gic .gk,.gic .gp{opacity:1!important}}
