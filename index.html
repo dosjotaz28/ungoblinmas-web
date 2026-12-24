@@ -143,6 +143,7 @@
       <h3 class="long">El Triunfo de Santa&nbsp;Katherine</h3>
       <p class="mini__d">Un diorama con varias figuras sobre una sola base.</p>
       <a class="btn" href="#contacto" data-wa="Hola, quiero una mini pintada como El Triunfo de Santa Katherine.">Quiero una así</a>
+      <button class="btn btn--ghost" type="button" data-resena>Ver reseña</button>
     </div>
     <div class="vwrap">
       <figure class="viewer" data-fx=".5" data-fy=".6" data-z="1.6" data-dir="img/sk-360" data-n="8" aria-label="El Triunfo de Santa Katherine en 360 grados">
@@ -222,18 +223,6 @@
     <div class="gal__bar"><i></i></div>
   </div>
  </div>
-</section>
-
-<!-- RESEÑA: cliente de El Triunfo de Santa Katherine (palabras textuales del chat, con permiso de don Sergio, 23 dic 2026) -->
-<section class="review f-t" id="resena" aria-labelledby="h-res">
-  <div class="wrap panel review__grid">
-    <img class="review__img" src="img/sk-360/01.jpg" alt="El Triunfo de Santa Katherine, el diorama que pintó para don Sergio" width="1200" height="2132" loading="lazy">
-    <figure class="review__q">
-      <h2 id="h-res" class="sr">Lo que dice un cliente</h2>
-      <img class="review__shot" src="img/resena-sergio.png" alt="Captura del chat de WhatsApp con Sergio Valdivia: dice que la pieza quedó una chimba, que la dejó para exhibir en la tienda y que cuando quiera otra pieza muy especial le pide que la pinte" width="703" height="322" loading="lazy">
-      <figcaption><b>Sergio Valdivia</b><span>Taller del Gnomo</span><span>Comisión: El Triunfo de Santa&nbsp;Katherine</span></figcaption>
-    </figure>
-  </div>
 </section>
 
 <!-- SERVICIOS -->
@@ -439,6 +428,14 @@
 </section>
 
 </main>
+<!-- RESEÑA de Santa Katherine: ventana emergente (captura del chat con permiso de Sergio Valdivia, 23 dic 2026) -->
+<dialog class="resena" id="resena" aria-labelledby="h-res">
+  <button class="resena__x" type="button" aria-label="Cerrar reseña" data-cerrar>&times;</button>
+  <h2 id="h-res" class="resena__h">Lo que dijo el cliente</h2>
+  <img class="resena__shot" src="img/resena-sergio.png" alt="Captura del chat de WhatsApp con Sergio Valdivia: dice que la pieza quedó una chimba, que la dejó para exhibir en la tienda y que cuando quiera otra pieza muy especial le pide que la pinte" width="703" height="322" loading="lazy">
+  <p class="resena__who"><b>Sergio Valdivia</b> · Taller del Gnomo<br><span>Comisión: El Triunfo de Santa&nbsp;Katherine</span></p>
+</dialog>
+
 
 <footer class="foot f-t">
   <div class="wrap foot__in">

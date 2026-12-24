@@ -581,3 +581,17 @@
   document.documentElement.style.setProperty('--d', reduce ? '0s' : '.85s');
   requestAnimationFrame(() => document.body.classList.add('ready'));
 })();
+
+
+/* Reseña de Santa Katherine: ventana emergente */
+(() => {
+  const dlg = document.getElementById('resena');
+  if (!dlg || !dlg.showModal) return;
+  let abrio = null;
+  document.querySelectorAll('[data-resena]').forEach(b => b.addEventListener('click', () => {
+    abrio = b; dlg.showModal(); document.documentElement.classList.add('resena-on');
+  }));
+  dlg.querySelector('[data-cerrar]').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { document.documentElement.classList.remove('resena-on'); if (abrio) abrio.focus({preventScroll:true}); });
+})();
