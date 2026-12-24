@@ -134,6 +134,7 @@ p,.tile span{text-wrap:pretty}
 .mini h3{font-size:min(3.6rem,calc(100cqi / (var(--ch,8) * .8)));line-height:1}
 .mini h3.long{font-size:min(2.6rem,calc(100cqi / (var(--ch,8) * .8)))}
 .mini__d{max-width:32ch;font-size:1.125rem}
+.mini__lnk{font-size:.875rem;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .mini .btn{padding:18px 34px;font-size:1.0625rem}
 /* foto: la tarjeta toma el color del borde de la foto, y los bordes de la foto se funden con él */
 .mini .viewer{width:100%;aspect-ratio:4/5;max-height:72svh;background:transparent}
