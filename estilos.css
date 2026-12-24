@@ -578,5 +578,5 @@ p,.tile span{text-wrap:pretty}
 .resena__x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:2px solid color-mix(in srgb,var(--p) 30%,transparent);background:transparent;color:var(--p);font-size:1.6rem;line-height:1;cursor:pointer}
 .resena__x:hover,.resena__x:focus-visible{background:var(--m);color:var(--t);border-color:var(--m)}
 html.resena-on{overflow:hidden}
-@media (max-width:600px){.resena{width:calc(100vw - 12px);padding:18px 14px}.resena__h{margin-bottom:14px}}
+@media (max-width:600px){.resena{width:calc(100vw - 12px);padding:18px 14px}.resena__h{margin-bottom:34px}}
 .resena__nota{margin:10px 0 0;font-size:.8rem;opacity:.6}
