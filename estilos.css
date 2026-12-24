@@ -578,3 +578,6 @@ p,.tile span{text-wrap:pretty}
 .review figcaption b{font-family:"Unbounded",sans-serif;font-weight:600}
 .review figcaption span{opacity:.7}
 @media (max-width:900px){.review__grid{grid-template-columns:1fr;text-align:center}.review__img{max-width:260px;max-height:380px}.review figcaption{align-items:center}}
+.review__shot{display:block;width:100%;max-width:560px;height:auto;border-radius:18px;box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 14%,transparent)}
+.review__q{max-width:560px;width:100%}
+@media (max-width:900px){.review__q{text-align:center}}
